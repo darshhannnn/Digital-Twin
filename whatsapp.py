@@ -8,10 +8,17 @@ def scrape_whatsapp():
     with sync_playwright() as p:
         browser = None
         try:
-            browser = p.chromium.launch_persistent_context(
-                user_data_dir=config.CHROME_DATA_DIR,
-                headless=False
-            )
+            try:
+                browser = p.chromium.launch_persistent_context(
+                    user_data_dir=config.CHROME_DATA_DIR,
+                    headless=False
+                )
+            except Exception:
+                browser = p.chromium.launch_persistent_context(
+                    user_data_dir=config.CHROME_DATA_DIR,
+                    channel="chrome",
+                    headless=False
+                )
         except Exception as e:
             print(f"Error launching browser: {e}")
             return []

@@ -35,6 +35,15 @@ def test_full_flow():
         return
     print(f"PDF generated at: {pdf_path}")
 
+    print("Testing Cover Letter PDF Generation...")
+    import cover_letter
+    cl_data = cover_letter.generate_cover_letter(MOCK_JD, MOCK_RESUME, "TestCorp", "Software Engineer")
+    cl_path = pdf.generate_cover_letter_pdf(cl_data, "TestCorp", "Software Engineer")
+    if not cl_path or not os.path.exists(cl_path):
+        print("FAILED: Cover letter PDF not generated.")
+        return
+    print(f"Cover letter PDF generated at: {cl_path}")
+
     print("Testing Applier (DRY RUN - skipped)")
     print("To test applier, call applier.apply_to_job() with a real URL.")
 

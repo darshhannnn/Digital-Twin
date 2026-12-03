@@ -3,7 +3,7 @@ sources.py
 ----------
 Multi-source job discovery beyond WhatsApp.
 All sources return a list of job dicts in the same schema as parser.py:
-  {company, role, batch, stipend, location, referral_url, source}
+  {company, role, batch, stipend, location, referral_url, jd_text, source}
 """
 
 import json
@@ -24,12 +24,17 @@ _HN_ITEM_URL = "https://hacker-news.firebaseio.com/v0/item/{}.json"
 
 _ROLE_KEYWORDS = [
     "software engineer", "sde", "backend", "frontend", "full stack",
-    "fullstack", "full-stack", "devops", "ml engineer", "data engineer",
+    "fullstack", "full-stack", "devops", "ml engineer", "ai engineer",
+    "machine learning", "data engineer", "data scientist",
     "platform engineer", "infrastructure", "site reliability", "sre",
-    "python developer", "golang", "rust engineer",
+    "python developer", "golang", "rust engineer", "security engineer",
 ]
 
-_FRESHER_KEYWORDS = ["2026", "2025", "junior", "entry level", "new grad", "recent grad", "fresher", "intern"]
+_NON_ROLE_PARTS = frozenset({
+    "full-time", "full time", "part-time", "part time", "remote", "onsite",
+    "on-site", "hybrid", "contract", "intern", "internship", "us", "eu", "uk",
+    "india", "global", "worldwide", "anywhere",
+})
 
 
 def _fetch_hn_hiring() -> list[dict]:
@@ -68,8 +73,8 @@ def _fetch_hn_hiring() -> list[dict]:
         post_ids = thread.get("kids", [])
         print(f"  Total posts: {len(post_ids)}")
 
-        # Fetch posts in batches of 20
-        for i in range(0, min(len(post_ids), 100), 20):
+        # Fetch posts in batches of 20 (up to 60 posts for fast turnaround)
+        for i in range(0, min(len(post_ids), 60), 20):
             batch = post_ids[i:i + 20]
             for pid in batch:
                 try:
@@ -80,13 +85,20 @@ def _fetch_hn_hiring() -> list[dict]:
                     with urllib.request.urlopen(req3, timeout=10) as resp:
                         comment = json.loads(resp.read().decode())
 
-                    text = BeautifulSoup(comment.get("text", ""), "html.parser").get_text()
-                    parsed = _parse_hn_post(text, comment.get("by", ""), pid)
+                    raw_html = comment.get("text", "")
+                    if not raw_html:
+                        continue
+                    soup = BeautifulSoup(raw_html, "html.parser")
+                    for br in soup.find_all(["br", "p"]):
+                        br.append("\n")
+                    text = soup.get_text()
+                    links = [a.get("href", "") for a in soup.find_all("a", href=True)]
+                    parsed = _parse_hn_post(text, comment.get("by", ""), pid, links)
                     if parsed:
                         jobs.append(parsed)
                 except Exception:
                     continue
-            time.sleep(0.5)
+            time.sleep(0.3)
 
     except Exception as e:
         print(f"  HN Who's Hiring fetch failed: {e}")
@@ -94,7 +106,23 @@ def _fetch_hn_hiring() -> list[dict]:
     return jobs
 
 
-def _parse_hn_post(text: str, author: str, post_id: int = 0) -> dict | None:
+def _extract_apply_link(links: list[str], text: str) -> str | None:
+    """Prefer direct ATS / careers URLs embedded in the post over the HN comment link."""
+    all_urls = list(links) + re.findall(r"https?://[^\s<>\"'\)]+", text)
+    ats_keywords = (
+        "greenhouse.io", "lever.co", "ashbyhq.com", "workable.com",
+        "myworkdayjobs.com", "workday.com", "breezy.hr", "recruitee.com",
+        "smartrecruiters.com", "jobvite.com", "wellfound.com", "ycombinator.com/companies",
+        "/careers", "/jobs", "apply",
+    )
+    for u in all_urls:
+        u_clean = u.rstrip(".,;)")
+        if any(k in u_clean.lower() for k in ats_keywords):
+            return u_clean
+    return None
+
+
+def _parse_hn_post(text: str, author: str, post_id: int = 0, links: list[str] | None = None) -> dict | None:
     """
     Parse a single HN job post. Format is typically:
       Company | Role | Location | Remote/Onsite | Full-time
@@ -103,35 +131,50 @@ def _parse_hn_post(text: str, author: str, post_id: int = 0) -> dict | None:
     if not text:
         return None
 
-    lines = text.split("\n")
+    lines = [l.strip() for l in text.split("\n") if l.strip()]
+    if not lines:
+        return None
     header = lines[0]
 
-    # Split on pipe — typical format: Company | Role | Location | ...
-    parts = [p.strip() for p in header.split("|")]
+    parts = [p.strip() for p in header.split("|") if p.strip()]
     if len(parts) < 2:
         return None
 
-    company = parts[0]
-    role = parts[1] if len(parts) > 1 else ""
-    location = parts[2] if len(parts) > 2 else ""
+    company = re.sub(r"\s*\(https?://[^\)]+\)", "", parts[0]).strip()
+    if len(company) > 60:
+        company = company[:60].strip()
 
-    # Filter: only software/tech roles
-    role_lower = role.lower()
+    # Find which pipe segment is the actual role vs location/type
+    role = ""
+    location = ""
+    for part in parts[1:]:
+        p_low = part.lower()
+        if not role and (any(kw in p_low for kw in _ROLE_KEYWORDS) or ("engineer" in p_low or "developer" in p_low or "scientist" in p_low)):
+            role = part
+        elif not role and p_low not in _NON_ROLE_PARTS and not re.match(r"^(remote|onsite|hybrid)\b", p_low):
+            role = part
+        elif not location:
+            location = part
+
+    if not role:
+        role = parts[1]
+
     header_lower = header.lower()
-    if not any(kw in role_lower for kw in _ROLE_KEYWORDS) and \
-       not any(kw in header_lower for kw in _ROLE_KEYWORDS):
+    body_lower = text[:600].lower()
+    if not any(kw in header_lower or kw in body_lower for kw in _ROLE_KEYWORDS):
         return None
 
-    # Build URL to the comment
-    url = f"https://news.ycombinator.com/item?id={post_id}" if post_id else ""
+    hn_url = f"https://news.ycombinator.com/item?id={post_id}" if post_id else ""
+    apply_url = _extract_apply_link(links or [], text) or hn_url
 
     return {
         "company":      company,
-        "role":         role,
+        "role":         role[:80],
         "batch":        config.TARGET_BATCH,
         "stipend":      None,
-        "location":     location,
-        "referral_url": url,
+        "location":     location[:80] if location else None,
+        "referral_url": apply_url,
+        "jd_text":      text,
         "source":       "hn_hiring",
     }
 
@@ -142,8 +185,11 @@ def _parse_hn_post(text: str, author: str, post_id: int = 0) -> dict | None:
 
 def _fetch_internshala(role_keyword: str) -> list[dict]:
     jobs = []
-    keyword = role_keyword.lower().replace(" ", "-")
-    url = f"https://internshala.com/internships/{keyword}/"
+    keyword = role_keyword.lower().strip().replace(" ", "-")
+    if not keyword.endswith("-internship"):
+        url = f"https://internshala.com/internships/{keyword}-internship/"
+    else:
+        url = f"https://internshala.com/internships/{keyword}/"
     try:
         req = urllib.request.Request(url, headers={
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -156,20 +202,24 @@ def _fetch_internshala(role_keyword: str) -> list[dict]:
         soup = BeautifulSoup(html, "html.parser")
         cards = soup.select(".individual_internship")[:15]
         for card in cards:
-            title_el   = card.select_one("a.job-title-href")
-            company_el = card.select_one(".company_name")
+            title_el   = card.select_one("a.job-title-href") or card.select_one(".job-internship-name a") or card.select_one("h3 a")
+            company_el = card.select_one(".company_name") or card.select_one(".company-name")
+            loc_el     = card.select_one(".locations") or card.select_one("#location_names")
+            stipend_el = card.select_one(".stipend")
             if not title_el:
                 continue
             role    = title_el.get_text(strip=True)
             company = company_el.get_text(strip=True) if company_el else "Unknown"
+            loc     = loc_el.get_text(strip=True) if loc_el else None
+            stipend = stipend_el.get_text(strip=True) if stipend_el else None
             href    = card.get("data-href", "") or title_el.get("href", "")
             full_url = f"https://internshala.com{href}" if href.startswith("/") else href
             jobs.append({
                 "company":      company,
                 "role":         role,
                 "batch":        config.TARGET_BATCH,
-                "stipend":      None,
-                "location":     None,
+                "stipend":      stipend,
+                "location":     loc,
                 "referral_url": full_url,
                 "source":       "internshala",
             })

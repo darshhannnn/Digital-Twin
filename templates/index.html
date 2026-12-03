@@ -351,6 +351,14 @@ function renderDetail(j) {
 
   if (j.referral_url) html += `<div class="section-block"><h4>Job URL</h4><a href="${e(j.referral_url)}" target="_blank" style="color:var(--accent);font-size:.85rem">${e(j.referral_url)}</a></div>`;
 
+  // Generated PDFs (Resume & Cover Letter)
+  if (j.resume_path || j.cover_letter_path) {
+    html += `<div class="section-block"><h4>📄 Generated Documents</h4><div style="display:flex;gap:10px;flex-wrap:wrap">`;
+    if (j.resume_path) html += `<a href="/api/job/${j.id}/resume" target="_blank" class="btn btn-ghost btn-sm" style="text-decoration:none">⬇ Tailored Resume PDF</a>`;
+    if (j.cover_letter_path) html += `<a href="/api/job/${j.id}/cover_letter" target="_blank" class="btn btn-ghost btn-sm" style="text-decoration:none">⬇ Cover Letter PDF</a>`;
+    html += `</div></div>`;
+  }
+
   // Salary
   if (sal) html += `<div class="section-block"><h4>💰 Salary Estimate</h4><p style="font-size:.9rem">${e(sal.monthly_range||'—')}/mo &nbsp;|&nbsp; ${e(sal.annual_range||'—')}</p><p style="font-size:.8rem;color:var(--muted);margin-top:4px">${e(sal.reasoning||'')}</p></div>`;
 
@@ -373,11 +381,16 @@ function renderDetail(j) {
     html += `<div class="section-block"><h4>🎯 Interview Prep</h4>${qs}</div>`;
   }
 
+  // Job Description
+  if (j.jd_text) {
+    html += `<div class="section-block"><h4>📋 Job Description</h4><pre style="white-space:pre-wrap;font-family:inherit;font-size:.8rem;color:var(--muted);background:var(--bg);padding:12px;border-radius:8px;max-height:180px;overflow-y:auto;border:1px solid var(--border)">${e(j.jd_text)}</pre></div>`;
+  }
+
   // Status update form
   html += `<div class="section-block"><h4>📌 Update Status</h4>
     <div class="status-form">
       <select id="statusSel">
-        ${['applied','interview_scheduled','interview_done','offer','rejected','skipped','failed'].map(s=>`<option value="${s}"${s===j.status?' selected':''}>${s}</option>`).join('')}
+        ${['applied','manual_required','interview_scheduled','interview_done','offer','rejected','skipped','failed'].map(s=>`<option value="${s}"${s===j.status?' selected':''}>${s}</option>`).join('')}
       </select>
       <input type="text" id="statusNote" placeholder="Optional note...">
       <button class="btn btn-primary btn-sm" onclick="updateStatus(${j.id})">Update</button>
@@ -399,7 +412,15 @@ function updateStatus(jobId) {
     showToast('Status updated ✅');
     // Update badge in table
     const row = document.getElementById(`row-${jobId}`);
-    if (row) row.dataset.status = status;
+    if (row) {
+      row.dataset.status = status;
+      const badge = row.querySelector('.badge');
+      if (badge) {
+        badge.textContent = status;
+        const cls = status === 'applied' ? 'applied' : status === 'skipped' ? 'skipped' : status.includes('fail') ? 'failed' : status.includes('interview') ? 'interview' : status.includes('offer') ? 'offer' : 'other';
+        badge.className = `badge badge-${cls}`;
+      }
+    }
   });
 }
 

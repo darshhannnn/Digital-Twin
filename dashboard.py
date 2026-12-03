@@ -20,7 +20,8 @@ import functools
 import config
 import db
 
-from flask import Flask, render_template, jsonify, request
+from pathlib import Path
+from flask import Flask, render_template, jsonify, request, send_file, abort
 
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
@@ -64,6 +65,30 @@ def api_job(job_id: int):
     if not job:
         return jsonify({"error": "Not found"}), 404
     return jsonify(job)
+
+
+@app.route("/api/job/<int:job_id>/resume")
+@_require_api_key
+def api_job_resume(job_id: int):
+    job = db.get_job(job_id)
+    if not job or not job.get("resume_path"):
+        abort(404)
+    path = Path(job["resume_path"])
+    if not path.exists():
+        abort(404)
+    return send_file(path, as_attachment=False, download_name=path.name)
+
+
+@app.route("/api/job/<int:job_id>/cover_letter")
+@_require_api_key
+def api_job_cover_letter(job_id: int):
+    job = db.get_job(job_id)
+    if not job or not job.get("cover_letter_path"):
+        abort(404)
+    path = Path(job["cover_letter_path"])
+    if not path.exists():
+        abort(404)
+    return send_file(path, as_attachment=False, download_name=path.name)
 
 
 @app.route("/api/job/<int:job_id>/status", methods=["POST"])

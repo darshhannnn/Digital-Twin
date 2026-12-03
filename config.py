@@ -15,7 +15,16 @@ DISCORD_WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL") or ""
 # Ollama Settings  (local LLM for parsing & scoring)
 # ---------------------------------------------------------------------------
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
-OLLAMA_MODEL = "qwen3:4b"
+OLLAMA_MODEL    = os.getenv("OLLAMA_MODEL", "qwen3:4b")
+
+# ---------------------------------------------------------------------------
+# Personal Info (used for form filling & resume fallbacks)
+# ---------------------------------------------------------------------------
+FULL_NAME = os.getenv("FULL_NAME", "")
+EMAIL     = os.getenv("EMAIL", "")
+PHONE     = os.getenv("PHONE", "")
+LINKEDIN  = os.getenv("LINKEDIN", "")
+GITHUB    = os.getenv("GITHUB", "")
 
 # ---------------------------------------------------------------------------
 # Application Settings

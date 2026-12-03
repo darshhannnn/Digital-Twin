@@ -96,8 +96,14 @@ def _process_job(job: dict, master_resume: str):
         print("  [SKIP] Already processed (duplicate).")
         return None
 
-    print("  Scraping JD...")
-    jd_text = scraper.scrape_jd(url, company, role, use_cache=True)
+    jd_text = job.get("jd_text") or ""
+    if not jd_text or len(jd_text.strip()) < 60:
+        print("  Scraping JD...")
+        jd_text = scraper.scrape_jd(url, company, role, use_cache=True)
+    else:
+        print(f"  Using pre-extracted JD ({len(jd_text)} chars)...")
+        if url:
+            db.cache_jd(url, jd_text)
 
     print("  Scoring...")
     score, reason = scorer.score_job(jd_text, master_resume)
@@ -156,16 +162,22 @@ def _process_job(job: dict, master_resume: str):
             status     = "manual_required"
             status_msg = "Scored well but URL is not an application page — apply manually"
         else:
-            full_name = os.getenv("FULL_NAME", "Your Full Name")
-            email     = os.getenv("EMAIL",     "your.email@example.com")
-            if not full_name.strip() or not email.strip():
-                print("  [WARN] FULL_NAME or EMAIL not set in .env. Skipping application.")
-                status     = "tailoring_failed"
-                status_msg = "Missing FULL_NAME or EMAIL in .env"
+            full_name = config.FULL_NAME or os.getenv("FULL_NAME", "")
+            email     = config.EMAIL     or os.getenv("EMAIL", "")
+            if not full_name.strip() or not email.strip() or full_name == "Your Full Name" or email == "your.email@example.com":
+                print("  [WARN] Real FULL_NAME or EMAIL not set in .env. Skipping auto-apply.")
+                status     = "manual_required"
+                status_msg = "Resume & cover letter generated — configure FULL_NAME/EMAIL in .env for auto-apply"
             else:
-                personal_info = {"full_name": full_name, "email": email}
+                personal_info = {
+                    "full_name": full_name,
+                    "email": email,
+                    "phone": config.PHONE,
+                    "linkedin": config.LINKEDIN,
+                    "github": config.GITHUB,
+                }
                 success, status_msg = applier.apply_to_job(url, pdf_path, personal_info)
-                status = "applied" if success else "failed"
+                status = "applied" if success else "manual_required" if "Workday" in status_msg or "manual" in status_msg.lower() else "failed"
     else:
         print("  [WARN] No PDF — skipping application step.")
         status     = "tailoring_failed"
