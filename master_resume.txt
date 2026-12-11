@@ -1,1 +1,97 @@
-Paste your base resume here.
+DARSHAN KUMAR BORIMALLA
+AI/ML Engineer · Full-Stack Developer · ICS Security Researcher
+Email: darshankumarb3@gmail.com | Phone: +91 8919527353
+GitHub: github.com/darshhannnn | LinkedIn: linkedin.com/in/darshan-borimalla
+Location: Hyderabad, India (open to relocation/remote)
+
+EDUCATION
+Amrita Vishwa Vidyapeetham — B.Tech in Computer Science and Engineering
+2022 – 2026 | CGPA: 7.8/10.0 | Amritapuri, Kerala
+
+Sri Chaitanya Junior College — Intermediate (Class 11-12)
+2019 – 2021 | Score: 98%
+
+WORK EXPERIENCE
+Software Development Intern — FinTech-Oriented Systems
+April 2025 – June 2025
+- Designed and implemented RESTful backend services for trading workflows and portfolio management
+- Applied OOP principles and clean code practices in an agile team environment
+- Collaborated cross-functionally, explaining technical concepts to non-technical stakeholders
+- Iterated rapidly on requirements across sprint cycles
+
+PUBLICATIONS
+- IEEE Published: ICCCNT 2025 (IIT Indore, Jul 6-11, 2025) — "Interpretable Malware Detection Using a Self-Attention Augmented 1D CNN" (primary paper)
+- CICN 2025 (NIT Goa, Dec 20-21, 2025) — "Behavior-Aware Influence Maximization using Genetic Algorithms on Instagram Social Graph"
+
+PROJECTS
+
+ICS Malware Detection — Hybrid SARIMA-LSTM (Research Project)
+github.com/darshhannnn/Industrial-Control-System-Malware-Detection-via-Sensor-Data-Anomalies
+Built an anomaly detection system for industrial control systems using sensor data rather than network traffic. Combined SARIMA (statistical, captures seasonal/cyclic patterns) with an LSTM Autoencoder (trained on normal behavior; attacks flagged via high reconstruction error), fusing both signals for final classification. Evaluated on SWaT (Secure Water Treatment, iTrust Singapore) and HAI (HIL-based Augmented ICS) datasets. Published at IEEE ICCCNT 2025.
+Stack: Python, PyTorch, TensorFlow, statsmodels (SARIMA), Jupyter
+
+Parsely AI — Gemini-Powered Document Processing Platform
+github.com/darshhannnn/Parsely-AI
+Built a 6-stage document processing pipeline for automated insurance claim evaluation against policy documents: input handling (PDF/DOCX/EML/TXT/HTML) → extraction → preprocessing (spaCy NER) → Gemini-based query parsing (entity extraction + intent) → semantic retrieval (FAISS hybrid semantic+keyword search) → Gemini-based structured claim evaluation (JSON decision output). Built for the HackRx 6.0 hackathon and deployed live on Railway.
+Stack: FastAPI, Gemini 1.5 Pro/Flash, sentence-transformers, FAISS, PyPDF2, python-docx, Docker, Railway
+
+Digital-Twin — Local AI Job Application Agent
+github.com/darshhannnn/Digital-Twin
+Built a fully local, zero-cost autonomous agent that scrapes job postings (WhatsApp channels, HackerNews "Who's Hiring", Internshala), parses and scores them against a resume using local Ollama LLMs, tailors resumes/cover letters per job, and sends Telegram notifications. Designed for zero API costs using local-first tooling.
+Stack: Python, Ollama (local LLMs), Playwright, Flask, ChromaDB, SQLite
+
+Capital-View — Full-Stack Stock Trading Platform
+github.com/darshhannnn/Capital-View
+Built a MERN-stack stock trading platform with real-time market data via Alpha Vantage API, portfolio analytics, IPO calendar, and live notifications. Implemented JWT authentication with HTTP-only cookies and refresh tokens.
+Stack: React.js, Node.js, Express, MongoDB, REST APIs, JWT, Tailwind CSS, JavaScript
+
+StumpScore — Live Cricket Score Platform
+Built a real-time cricket score platform supporting 1,000+ concurrent users via WebSockets, with integrated Razorpay payment gateway (order creation, client-side modal, webhook verification) and Redis caching plus MongoDB indexing for performance.
+Stack: React.js, Node.js, Express, MongoDB, Razorpay, WebSockets, Tailwind CSS, TypeScript
+
+MindfulAI — AI Mental Health Platform
+github.com/darshhannnn/mindfulai
+Built a mental health journaling and chatbot platform with sentiment analysis, mood tracking, a 24/7 therapeutic chatbot, auto-generated weekly mental health summaries, and crisis detection that flags concerning patterns. Deployed on Netlify and Railway.
+Stack: React.js, Tailwind CSS, Chart.js, Socket.io, Node.js, Express.js, MongoDB Atlas, Hugging Face Transformers, OpenAI API, NLTK
+
+SimPay — Mobile Payment Dashboard
+github.com/darshhannnn/simpay
+Built a React Native (Expo) + NestJS mobile payment dashboard with JWT authentication, transaction filtering, payment simulation, admin user management, real-time WebSocket updates, CSV export, push notifications, and role-based access control.
+Stack: React Native (Expo), NestJS, PostgreSQL, TypeORM, WebSockets, Axios
+
+Ocular Disease Recognition
+github.com/darshhannnn/Ocular-Disease-Recognition
+Built an 8-class retinal disease classifier (Normal, Diabetes, Glaucoma, Cataract, AMD, Hypertension, Pathological Myopia, Other) using transfer learning on the ODIR-5K dataset (10K fundus images, 5K patients). Used MobileNetV2 with a two-phase training strategy (frozen base, then fine-tuned) and class-weight balancing to handle class imbalance.
+Stack: TensorFlow/Keras, OpenCV, pandas, scikit-learn, seaborn, matplotlib
+
+Forest Monitoring System
+Built an environmental monitoring system processing satellite/sensor data on Google Cloud Platform infrastructure.
+Stack: Google Cloud Platform, Vertex AI
+
+StudentDev — Android Student Productivity App
+Built a 5-module Android productivity app (notes with PDF viewer, attendance tracker, habits/todo, budget manager, dark-theme settings) using MVVM architecture with Room database and StateFlow/LiveData.
+Stack: Kotlin, Jetpack Compose, Material 3, MVVM, Room DB, DataStore
+
+mobile-app (ValetDesk Assignment)
+github.com/darshhannnn/mobile-app
+Built a 3-screen React Native mobile app (list, detail, create) with a Flask backend, as a take-home screening assignment.
+Stack: React Native, Expo SDK 54, TypeScript, React Navigation, Flask
+
+Poonawalla Fincorp Hackathon — Credit Risk Dashboard
+Built an interactive lender dashboard for credit risk assessment using a gradient boosting classifier on synthetic data.
+Stack: Python, Gradient Boosting, FastAPI
+
+TECHNICAL SKILLS
+Frontend: React.js, Angular, React Native (Expo), TypeScript, JavaScript (ES6+), HTML5, CSS3, Tailwind CSS, Chart.js, Socket.io, Jetpack Compose, Material 3
+Backend & APIs: Node.js, Express, NestJS, Flask, FastAPI, REST APIs, WebSockets, JWT Auth, Redis
+AI/ML/Data: Python, TensorFlow, Keras, PyTorch, scikit-learn, SARIMA (statsmodels), LSTM Autoencoder, MobileNetV2, FAISS, sentence-transformers, Hugging Face Transformers, OpenAI API, Gemini API, spaCy, NLTK, pandas, numpy, seaborn, matplotlib, OpenCV
+Databases: MongoDB, PostgreSQL, BigQuery, SQL, SQLite, Room DB, TypeORM
+Cloud & DevOps: Google Cloud Platform, Vertex AI, AWS (Basic), Docker, Git, GitHub, Netlify, Railway, Render, Fly.io, Vercel, ngrok
+CS Fundamentals: Data Structures & Algorithms, OOP, System Design basics, MVVM architecture, Agile/Scrum
+Languages (competitive programming): C++, Java, Python, SQL — active on HackerRank and LeetCode
+
+ACHIEVEMENTS
+- HackRx 6.0 participant (Parsely AI submission)
+- AeroHack participant
+- 27+ public repositories on GitHub
+- 24-hour HackerRank "Orchestrate" hackathon — built a multi-modal damage claims verification system using a 3-stage hybrid pipeline (text LLM + vision LLM + deterministic rules)
